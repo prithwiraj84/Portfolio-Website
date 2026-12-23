@@ -1,0 +1,6 @@
+* text=auto
+*.bin binary
+*.hdr binary
+*.glb binary
+*.blend binary
+legacy/** -text

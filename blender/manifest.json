@@ -1,0 +1,244 @@
+{
+  "aperture": {
+    "asset": "aperture",
+    "dims": [
+      16.62,
+      4.28,
+      16.22
+    ],
+    "kb": 1641,
+    "objects": 36,
+    "tris": 35166
+  },
+  "aperture_lo": {
+    "asset": "aperture_lo",
+    "dims": [
+      16.62,
+      4.28,
+      16.22
+    ],
+    "kb": 781,
+    "objects": 28,
+    "tris": 13412
+  },
+  "board": {
+    "asset": "board",
+    "dims": [
+      26.2,
+      15.71,
+      5.07
+    ],
+    "kb": 986,
+    "objects": 40,
+    "tris": 18234
+  },
+  "burr": {
+    "asset": "burr",
+    "dims": [
+      3.2,
+      3.2,
+      3.2
+    ],
+    "kb": 275,
+    "objects": 21,
+    "tris": 6162
+  },
+  "cipher": {
+    "asset": "cipher",
+    "dims": [
+      4.7,
+      2.19,
+      2.2
+    ],
+    "kb": 431,
+    "objects": 16,
+    "tris": 9656
+  },
+  "conduit": {
+    "asset": "conduit",
+    "dims": [
+      79.0,
+      4.53,
+      4.77
+    ],
+    "kb": 1361,
+    "objects": 23,
+    "tris": 39522
+  },
+  "console": {
+    "asset": "console",
+    "dims": [
+      29.77,
+      8.76,
+      0.83
+    ],
+    "kb": 1756,
+    "objects": 95,
+    "tris": 36154
+  },
+  "cortex": {
+    "asset": "cortex",
+    "dims": [
+      16.68,
+      11.82,
+      14.12
+    ],
+    "kb": 3157,
+    "objects": 20,
+    "tris": 56530
+  },
+  "cortex_lo": {
+    "asset": "cortex_lo",
+    "dims": [
+      16.59,
+      11.12,
+      13.83
+    ],
+    "kb": 1359,
+    "objects": 20,
+    "tris": 25708
+  },
+  "d1_ai": {
+    "asset": "d1_ai",
+    "dims": [
+      3.53,
+      3.52,
+      3.54
+    ],
+    "kb": 596,
+    "objects": 5,
+    "tris": 8652
+  },
+  "d2_stack": {
+    "asset": "d2_stack",
+    "dims": [
+      3.5,
+      2.3,
+      5.4
+    ],
+    "kb": 387,
+    "objects": 12,
+    "tris": 7308
+  },
+  "d3_backend": {
+    "asset": "d3_backend",
+    "dims": [
+      4.4,
+      1.33,
+      5.5
+    ],
+    "kb": 589,
+    "objects": 11,
+    "tris": 14240
+  },
+  "d4_database": {
+    "asset": "d4_database",
+    "dims": [
+      3.74,
+      3.12,
+      3.06
+    ],
+    "kb": 1552,
+    "objects": 10,
+    "tris": 35996
+  },
+  "d5_cloud": {
+    "asset": "d5_cloud",
+    "dims": [
+      3.97,
+      2.4,
+      7.53
+    ],
+    "kb": 116,
+    "objects": 4,
+    "tris": 1656
+  },
+  "d6_agents": {
+    "asset": "d6_agents",
+    "dims": [
+      5.1,
+      4.88,
+      1.94
+    ],
+    "kb": 351,
+    "objects": 20,
+    "tris": 8184
+  },
+  "hall": {
+    "asset": "hall",
+    "dims": [
+      122.9,
+      18.0,
+      24.5
+    ],
+    "kb": 151,
+    "objects": 6,
+    "tris": 3664
+  },
+  "optic": {
+    "asset": "optic",
+    "dims": [
+      2.1,
+      2.1,
+      3.07
+    ],
+    "kb": 348,
+    "objects": 8,
+    "tris": 8872
+  },
+  "pinfield": {
+    "asset": "pinfield",
+    "dims": [
+      12.38,
+      1.53,
+      8.44
+    ],
+    "kb": 93,
+    "objects": 4,
+    "tris": 1696
+  },
+  "satellite": {
+    "asset": "satellite",
+    "dims": [
+      8.84,
+      1.37,
+      1.87
+    ],
+    "kb": 299,
+    "objects": 11,
+    "tris": 4932
+  },
+  "strata": {
+    "asset": "strata",
+    "dims": [
+      2.95,
+      0.45,
+      2.95
+    ],
+    "kb": 99,
+    "objects": 2,
+    "tris": 2712
+  },
+  "terrain": {
+    "asset": "terrain",
+    "dims": [
+      34.0,
+      34.0,
+      2.25
+    ],
+    "kb": 1849,
+    "objects": 1,
+    "tris": 72200
+  },
+  "terrain_lo": {
+    "asset": "terrain_lo",
+    "dims": [
+      34.0,
+      34.0,
+      2.24
+    ],
+    "kb": 477,
+    "objects": 1,
+    "tris": 18432
+  }
+}

@@ -1,231 +1,67 @@
-# Modern Portfolio Website
+# Prithwiraj Das, portfolio
 
-A beautiful, responsive, and fully functional personal portfolio website built with HTML, CSS, and JavaScript. Features dark/light mode, smooth animations, and a working contact form.
+A scroll-driven 3D portfolio. One camera travels through one continuous world, from a mechanical iris to a cube that is missing a single piece. All geometry is original and built in Blender from the scripts in this repository.
 
-## Portfolio Preview
-<img width="1902" height="913" alt="image" src="https://github.com/user-attachments/assets/f67146c4-ae72-42b9-82b9-15d41cd260e8" />
+## Run it
 
-## ✨ Features
+Requires Node 20.9 or newer.
 
-### 🎨 Design & UI
-- **Modern, Clean Design** - Sleek and professional interface
-- **Dark/Light Mode** - Toggle between themes with persistent preference
-- **Fully Responsive** - Works perfectly on desktop, tablet, and mobile devices
-- **Smooth Animations** - Engaging transitions and hover effects
-- **Glass Morphism** - Modern card designs with glassmorphic effects
-
-### 📱 Sections
-- **Hero Section** - Eye-catching introduction with call-to-action buttons
-- **Work/Projects** - Showcase your projects with images and descriptions
-- **About** - Tell your story and highlight your expertise
-- **Skills** - Display your technical skills in an organized grid
-- **Contact** - Working contact form with email integration
-
-### 🚀 Functionality
-- **Email Integration** - Contact form sends emails via EmailJS
-- **Resume Download** - Direct link to download your resume as PDF
-- **Social Media Links** - Connect to GitHub, LinkedIn, Twitter, etc.
-- **Smooth Scrolling** - Seamless navigation between sections
-- **Active Navigation** - Highlights current section in navigation bar
-- **Mobile Menu** - Hamburger menu for mobile devices
-
-## 🛠️ Technologies Used
-
-- **HTML5** - Semantic markup
-- **CSS3** - Modern styling with CSS Grid, Flexbox, and animations
-- **JavaScript (ES6+)** - Interactive functionality
-- **EmailJS** - Email service integration
-- **Font Awesome** - Icon library
-- **Google Fonts (Inter)** - Typography
-
-## 📦 Installation
-
-1. **Clone or download** this repository
-   ```bash
-   git clone <your-repo-url>
-   cd portfolio
-   ```
-
-2. **No build process required!** Just open `index.html` in your browser
-
-3. **For local development**, you can use a simple HTTP server:
-   ```bash
-   # Python 3
-   python -m http.server 8000
-   
-   # Node.js (with http-server)
-   npx http-server
-   
-   # PHP
-   php -S localhost:8000
-   ```
-
-4. Open `http://localhost:8000` in your browser
-
-## ⚙️ Configuration
-
-### 1. Personalize Content
-
-Edit `index.html` to update:
-- Your name and title
-- Project descriptions and images
-- Skills and expertise
-- Contact information
-- Social media links
-
-### 2. Add Your Images
-
-- **Profile Image**: Place `profile.jpg` in the `images/` folder
-- **Project Images**: Add `project1.jpg`, `project2.jpg`, etc. in the `images/` folder
-- See `images/README.txt` for detailed instructions
-
-### 3. Setup Email Functionality
-
-Follow the guide in `EMAILJS_SETUP.md` to:
-- Create an EmailJS account
-- Configure email service
-- Update credentials in `script.js`
-
-### 4. Customize Colors
-
-Edit CSS variables in `styles.css` (lines 1-15):
-```css
-:root {
-    --bg: #0b1021;
-    --panel: #0f162f;
-    --text: #e7ecf5;
-    --accent: #6f7cf6;
-    --accent-2: #22d3ee;
-    /* ... */
-}
+```bash
+npm install
+npm run dev          # http://localhost:3000
+npm run build && npm start
 ```
 
-## 📁 Project Structure
+Copy `.env.example` to `.env.local` to change the public address or to receive Web Vitals.
 
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Canonical origin for metadata, sitemap and structured data. Defaults to `https://www.devprithwiraj.in`. |
+| `NEXT_PUBLIC_VITALS_ENDPOINT` | Optional. Core Web Vitals are POSTed here as JSON. Nothing is sent when it is empty. |
+
+## Change the content
+
+All copy, links, projects, metrics and dates live in [`src/lib/content.ts`](src/lib/content.ts). A project only shows a "Visit project" button when it has a `live` address.
+
+Three things are drawn in 3D and need more than a text edit:
+
+- **Toolkit keys and the "2026" numerals** have their lettering modelled. Edit `blender/scripts/a10_console.py` or `a09_conduit.py`, then rebuild the asset (see below).
+- **Metrics** are drawn one mark per unit in `Field`, in [`stations/Record.tsx`](src/components/three/stations/Record.tsx). Change the counts there when the numbers change.
+- **Stills and the social card** are photographs of the site. Run `npm run stills` after a visual change.
+
+## Check it
+
+These need the production server running and Chrome installed.
+
+```bash
+npm run typecheck && npm run lint
+npm run qa                      # navigation, keyboard, touch, reduced motion, no-WebGL, SEO
+npm run perf -- --tier=high     # load weight, vitals, frame time per section
+node scripts/shoot.mjs out --size=390x844 --touch hero:0 contact:1   # screenshots at any point
 ```
-portfolio/
-│
-├── index.html          # Main HTML file
-├── styles.css          # All styles and animations
-├── script.js           # JavaScript functionality
-├── resume.html         # Resume template (printable as PDF)
-│
-├── images/             # Image assets
-│   ├── profile.jpg     # Your profile picture
-│   ├── project1.jpg    # Project screenshots
-│   ├── project2.jpg
-│   └── README.txt      # Image setup instructions
-│
-├── README.md           # This file
-└── EMAILJS_SETUP.md    # Email setup guide
+
+URL switches for testing: `?tier=high|mid|low`, `?static` (no WebGL), `?inspect` (exposes `window.__world`).
+
+## Rebuild an asset
+
+```bash
+cd blender/scripts
+blender --background --factory-startup --python-expr "import sys; sys.path.insert(0, '.'); import run; print(run.assets('a03_burr'))"
+cd ../..
+npm run assets burr             # compress into public/models
 ```
 
-## 🎯 Customization Guide
+## Where things are
 
-### Changing Colors
+| Path | Contents |
+| --- | --- |
+| `src/lib/journey.ts` | The camera path and the single clock that everything follows |
+| `src/components/three/` | The world: rig, materials, post, and one file per group of stations |
+| `src/components/sections/` | The page copy, as semantic HTML |
+| `src/components/dom/` | Navigation, loader, cursor, controls |
+| `blender/` | Asset scripts, `.blend` sources, preview renders, manifest |
+| `docs/` | [Creative direction](docs/creative-direction.md), [architecture](docs/architecture.md), [asset catalogue](docs/assets.md) |
 
-The portfolio uses CSS custom properties for easy theming. Modify the `:root` and `[data-theme="light"]` selectors in `styles.css`.
+## Previous site
 
-### Adding Projects
-
-1. Copy a project card in the `work__grid` section
-2. Update the content (title, description, tags)
-3. Add your project image to the `images/` folder
-4. Update the `background-image` style or use an `<img>` tag
-
-### Modifying Sections
-
-Each section is clearly marked in `index.html`. Simply edit the content within each `<section>` tag.
-
-## 📧 Contact Form Setup
-
-The contact form uses EmailJS to send emails. Setup is required:
-
-1. Sign up at [EmailJS.com](https://www.emailjs.com/)
-2. Create an email service
-3. Create an email template
-4. Update credentials in `script.js`
-
-See `EMAILJS_SETUP.md` for detailed instructions.
-
-## 🌐 Deployment
-
-### GitHub Pages (Free)
-
-1. Push your code to GitHub
-2. Go to repository Settings → Pages
-3. Select main branch
-4. Your site will be live at `username.github.io/repository-name`
-
-### Netlify (Recommended)
-
-1. Drag and drop your project folder to [Netlify](https://www.netlify.com/)
-2. Or connect your GitHub repository
-3. Site is live instantly!
-
-### Vercel
-
-1. Install Vercel CLI: `npm i -g vercel`
-2. Run `vercel` in your project directory
-3. Follow the prompts
-
-### Other Options
-
-- **Firebase Hosting**
-- **Surge.sh**
-- **Any static hosting service**
-
-## 📱 Browser Support
-
-- ✅ Chrome (latest)
-- ✅ Firefox (latest)
-- ✅ Safari (latest)
-- ✅ Edge (latest)
-- ✅ Mobile browsers
-
-## 🔧 Troubleshooting
-
-### Contact form not working?
-- Check EmailJS credentials in `script.js`
-- Verify EmailJS account is active
-- Check browser console for errors
-
-### Images not showing?
-- Ensure images are in the `images/` folder
-- Check file names match exactly (case-sensitive)
-- Verify image file extensions
-
-### Dark/Light mode not persisting?
-- Check browser localStorage is enabled
-- Clear browser cache and try again
-
-## 📄 License
-
-This project is open source and available under the [MIT License](LICENSE).
-
-## 🙏 Credits
-
-- **Fonts**: [Google Fonts - Inter](https://fonts.google.com/specimen/Inter)
-- **Icons**: [Font Awesome](https://fontawesome.com/)
-- **Email Service**: [EmailJS](https://www.emailjs.com/)
-
-## 📞 Support
-
-If you have questions or need help:
-1. Check the setup guides in the repository
-2. Review the code comments
-3. Open an issue on GitHub
-
-## 🚀 Future Enhancements
-
-Potential features to add:
-- [ ] Blog section
-- [ ] Testimonials section
-- [ ] Analytics integration
-- [ ] Multi-language support
-- [ ] Advanced animations
-- [ ] Portfolio filtering/search
-
----
-
-**Made with ❤️ for showcasing your work**
+`legacy/` keeps the earlier static portfolio. It is not part of the build and is not served. Its `ads.txt`, résumés and project document are still served from `public/` at their original addresses.
