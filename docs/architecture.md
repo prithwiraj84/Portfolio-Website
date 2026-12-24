@@ -32,16 +32,22 @@ Stations sit along one path, in metres (`AT` in `journey.ts`). `<Station>` does 
 
 ## Quality tiers
 
-`src/lib/device.ts` picks a tier once. `PerformanceMonitor` then lowers resolution first, and drops post only if the lowest resolution still cannot hold 30 fps.
+`src/lib/device.ts` picks a tier once. Sharpness comes before frame rate: the canvas matches the screen's own pixels, and drawing is paced to an even beat of the display, 75 fps at most (`Pace.tsx`). The time a fast display would waste on extra frames pays for resolution and edge smoothing.
+
+If a GPU cannot hold about 28 fps for a few seconds, the picture gives way one step at a time (`STEPS` in `Experience.tsx`): 2× MSAA, then 85% resolution, then 70% without MSAA, then no post chain.
 
 | | High | Mid | Low |
 | --- | --- | --- | --- |
-| Pixel ratio | up to 1.75 | up to 1.4 | up to 1.25 |
-| Post | Bloom, ACES, vignette, grain, 2× MSAA | Bloom, ACES, SMAA | None |
+| Pixel ratio | The screen's, at least 1.5, at most 2 | The screen's, at most 2 | The screen's, at most 2 |
+| Pixel budget | 5.6 million | 3.1 million | 2 million |
+| Post | Bloom, ACES, SMAA, vignette, grain | Bloom, ACES, vignette | None |
+| Edge smoothing | 4× MSAA and SMAA | 4× MSAA | Canvas MSAA |
 | Shadows | 2048 | 1024 | None |
-| Floor reflection | Yes | No | No |
+| Floor reflection | 1024 | 512 | No |
 | Models | Full | Full | LODs for iris, cortex, terrain, globe |
 | Far stations | Kept | Kept | Freed |
+
+The budget only matters on large or dense displays, such as 4K on integrated graphics. The mirror floor redraws the whole scene, so it sleeps once the hero is out of view.
 
 ## When 3D is not available
 
@@ -54,24 +60,25 @@ Stations sit along one path, in metres (`AT` in `journey.ts`). `<Station>` does 
 
 ## Measured
 
-Production build, served locally, Chrome on one laptop (i5-10300H, 16 GB) that has two GPUs, December 2026. Local serving hides network time, so read load figures as weight, not speed.
+Production build, served locally, Chrome on one laptop (i5-10300H, 16 GB, 1920×1080 at 125% scaling, 144 Hz) that has two GPUs, December 2026. Local serving hides network time, so read load figures as weight, not speed.
 
 | | Desktop, GTX 1650 | Desktop, Intel UHD Graphics | Phone profile, Intel UHD Graphics |
 | --- | --- | --- | --- |
-| Window | 1440×810 | 1440×810 | 390×844 @2× |
 | Tier | high (automatic) | mid (automatic) | low (forced) |
-| Average frame rate over a full scroll | 143 fps | 97 fps | 144 fps |
-| Frames over 34 ms | 0.0% | 0.1% | 0.0% |
-| Downloaded before the first view | 2.0 MB | 2.0 MB | 1.9 MB |
-| Downloaded for the whole page | 3.1 MB | 3.1 MB | 2.7 MB |
-| Largest Contentful Paint | 1.5 s | 0.8 s | 0.8 s |
+| Window, in screen pixels | 1920×913 | 1920×913 | 1170×2532 |
+| Canvas | 2304×1095 | 1920×912 | 780×1688 |
+| Average frame rate over a full scroll | 71 fps (paced) | 45 fps | 72 fps (paced) |
+| Slowest section | 64 fps | 32 fps (hero) | not recorded |
+| Downloaded before the first view | 2.5 MB | 2.5 MB | 2.3 MB |
+| Downloaded for the whole page | 3.9 MB | 3.8 MB | 3.2 MB |
+| Largest Contentful Paint | 1.7 s | 0.8 s | 0.8 s |
 | Cumulative Layout Shift | 0.0001 | 0.0001 | 0.0001 |
 
-Each column is a single run on the final build; the Intel desktop figure ranged from 80 to 97 fps between runs. Forcing the high tier on the Intel GPU gave 56 to 65 fps across runs. On a two-GPU laptop Chrome uses the integrated GPU by default; pass `--discrete` to `scripts/perf.mjs` to measure the other one.
+Each column is a single run. On a two-GPU laptop Chrome uses the integrated GPU by default; pass `--discrete` to `scripts/perf.mjs` to measure the other one, and `--dpr` to match a display's scaling. Other programs drawing on the same GPU lower these figures.
 
 The phone column is a phone-sized window on a laptop. It checks the low tier's workload, not a phone's speed. No real phone has been tested. Frame rate depends on the device, and no fixed rate is promised.
 
 ## Known limits
 
-- Textures are WebP, not KTX2, because the encoder was not available on the build machine. They total about 60 KB, so the gain would be small. The largest texture is the 400 KB environment map.
+- Textures are WebP, not KTX2, because the encoder was not available on the build machine. They total about 390 KB. The largest texture is the 400 KB environment map.
 - React Three Fiber 9 still uses `THREE.Clock`. Its deprecation notice is filtered in `Experience.tsx`; remove the filter once R3F moves on.

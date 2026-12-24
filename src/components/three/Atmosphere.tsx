@@ -38,10 +38,9 @@ export function Dust() {
 #include <colorspace_fragment>
 }`,
   }), []);
-  useEffect(() => { mat.uniforms.uDpr.value = gl.getPixelRatio(); }, [gl, mat]);
   useEffect(() => () => { geo.dispose(); }, [geo]);
   useEffect(() => () => { mat.dispose(); }, [mat]);
-  useFrame(() => { mat.uniforms.uGain.value = world.intro * Math.max(0, 1 - world.rig.fr * 2.2); });
+  useFrame(() => { mat.uniforms.uDpr.value = gl.getPixelRatio(); mat.uniforms.uGain.value = world.intro * Math.max(0, 1 - world.rig.fr * 2.2); });
   return <points geometry={geo} material={mat} frustumCulled={false} />;
 }
 

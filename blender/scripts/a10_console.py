@@ -39,7 +39,8 @@ def build():
             box(bm, (tw, D + PAD * 2 + .5, .16), (0, -.25, -.06))
             for s in (-1, 1):
                 box(bm, (.09, D + PAD * 2 + .5, .5), (s * (tw / 2 - .045), -.25, .18))
-                box(bm, (tw, .09, .5), (0, -.25 + s * (D / 2 + PAD + .25 - .045), .18))
+                # the front rim is low so the engraved cluster name reads from the camera
+                box(bm, (tw, .09, .5 if s > 0 else .16), (0, -.25 + s * (D / 2 + PAD + .25 - .045), .18 if s > 0 else .01))
             add(c, f"tray_{slug(name)}", bm, "OBSIDIAN", loc=(cx, y, 0), bevel=.02, seg=1)
             bm = label(name, .24, .02)
             xs = [v.co.x for v in bm.verts]

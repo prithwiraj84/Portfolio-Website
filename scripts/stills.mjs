@@ -25,7 +25,7 @@ const open = async (width, height, scale = 1) => {
 
 if (only.includes("stills")) {
   // Both shapes at once, each in its own window
-  await Promise.all([[1600, 900, 1, ""], [430, 932, 2, "-tall"]].map(async ([w, h, scale, suffix]) => {
+  await Promise.all([[1600, 900, 1.5, ""], [430, 932, 2, "-tall"]].map(async ([w, h, scale, suffix]) => {
   const page = await open(w, h, scale);
   await page.addStyleTag({ content: "main,header,.cursor,.anchors,.veil,.loader{visibility:hidden!important}main *{visibility:hidden!important}" });
   for (const [id, at] of Object.entries(AT)) {
@@ -34,7 +34,7 @@ if (only.includes("stills")) {
       await page.waitForTimeout(wait);
     }
     const out = `public/stills/${id}${suffix}.webp`;
-    await sharp(await page.screenshot()).webp({ quality: 74, effort: 6 }).toFile(out);
+    await sharp(await page.screenshot()).webp({ quality: 78, effort: 6 }).toFile(out);
     console.log(out, `${Math.round((await stat(out)).size / 1024)} KB`);
   }
   await page.close();

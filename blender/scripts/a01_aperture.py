@@ -55,6 +55,15 @@ def build_blade(coll, nu=26, nv=6):
     return add(coll, "blade", bm, "TITANIUM", bevel=0.012, seg=1, angle=50, uv_scale=0.35)
 
 
+def blade_ring(n=16, phi=43, tilt=5):
+    """Neighbours of one blade at rest, in that blade's own space. Mirrors the pose in Hero.tsx."""
+    # Blender is Z-up, the runtime Y-up: (x, y, z) -> (x, z, -y)
+    c = Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, -1, 0, 0), (0, 0, 0, 1)))
+    local = Matrix.Translation((5, 0, 0)) @ Matrix.Rotation(math.radians(phi), 4, "Z") @ Matrix.Rotation(math.radians(tilt), 4, Vector((.35, 1, 0)).normalized())
+    pose = [Matrix.Rotation(TAU * i / n, 4, "Z") @ local for i in range(n)]
+    return [c.inverted() @ pose[0].inverted() @ m @ c for m in pose]
+
+
 def build(lod=0):
     coll = begin("aperture" if lod == 0 else "aperture_lo")
     segs = 22 if lod == 0 else 10
@@ -158,11 +167,11 @@ def build(lod=0):
             box(bm, (0.03, 0.05, 1.5), (4.30 * math.cos(a), 3.0, 4.30 * math.sin(a)), Matrix.Rotation(-a, 3, "Y"))
     add(coll, "well_lamp", bm, "LAMP", smooth=False, props={"no_occlude": 1})
 
-    build_blade(coll, *((26, 6) if lod == 0 else (14, 3)))
-    # The blade is instanced at run time, so it is baked alone; the rest together.
-    blade = coll.objects["blade"]
-    blade["no_occlude"] = 1
-    return finish(coll, ao=dict(dist=1.4, rays=24 if lod == 0 else 16, strength=0.95))
+    build_blade(coll, *((44, 12) if lod == 0 else (14, 3)))
+    # The blade is instanced at run time, so it is shaded by its neighbours in the ring, not by
+    # the parts that happen to share its origin here.
+    coll.objects["blade"]["no_occlude"] = 1
+    return finish(coll, ao=dict(dist=1.4, rays=24 if lod == 0 else 16, strength=0.95, posed={"blade": blade_ring()}))
 
 
 result = [build(0), build(1)]

@@ -323,9 +323,10 @@ def _hemisphere(n):
     return out
 
 
-def bake_ao(objs, dist=2.0, rays=24, floor=None, strength=1.0, isolate=False):
+def bake_ao(objs, dist=2.0, rays=24, floor=None, strength=1.0, isolate=False, posed=None):
     """Ray-traced ambient occlusion → per-vertex colour attribute 'AO'.
-    isolate=True occludes each part only by itself (for parts that come apart)."""
+    isolate=True occludes each part only by itself (for parts that come apart).
+    posed={name: [matrix, ...]} occludes a part that is instanced at run time by copies of itself."""
     dg = bpy.context.evaluated_depsgraph_get()
     dirs = _hemisphere(rays)
 
@@ -342,6 +343,14 @@ def bake_ao(objs, dist=2.0, rays=24, floor=None, strength=1.0, isolate=False):
             fs.append([off, off + 1, off + 2, off + 3])
         return BVHTree.FromPolygons(vs, fs)
 
+    def ring(o, mats):
+        vs, fs = [], []
+        for m in mats:
+            off = len(vs)
+            vs += [m @ v.co for v in o.data.vertices]
+            fs += [[off + i for i in p.vertices] for p in o.data.polygons]
+        return BVHTree.FromPolygons(vs, fs)
+
     dg.update()
     shared = None if isolate else soup([o for o in objs if not o.get("no_occlude")])
     done = {}
@@ -350,7 +359,8 @@ def bake_ao(objs, dist=2.0, rays=24, floor=None, strength=1.0, isolate=False):
         if me.name in done:
             continue
         done[me.name] = True
-        tree = soup([o]) if isolate else shared
+        copies = (posed or {}).get(o.name)
+        tree = ring(o, copies) if copies else soup([o]) if isolate else shared
         mw = o.matrix_world
         rot = mw.to_3x3()
         layer = me.color_attributes.get("AO") or me.color_attributes.new("AO", "BYTE_COLOR", "POINT")

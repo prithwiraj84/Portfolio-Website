@@ -25,7 +25,7 @@ await Promise.all(files.map(async (f) => {
     dedup(), weld(),
     prune({ keepAttributes: true, keepLeaves: true, keepExtras: true }),
     reorder({ encoder: MeshoptEncoder, target: "size" }),
-    quantize({ pattern: /^(NORMAL|TEXCOORD_0|COLOR_0)$/, quantizeNormal: 8, quantizeTexcoord: 12, quantizeColor: 8 }),
+    quantize({ pattern: /^(NORMAL|TEXCOORD_0|COLOR_0)$/, quantizeNormal: 12, quantizeTexcoord: 12, quantizeColor: 8 }),
   );
   const G = 2048;
   for (const acc of doc.getRoot().listAccessors()) {
@@ -35,8 +35,9 @@ await Promise.all(files.map(async (f) => {
     for (let i = 0; i < a.length; i++) a[i] = Math.round(a[i] * G) / G;
     acc.setArray(a);
   }
+  // Not FILTER: it squeezes normals to 8 bits, which smears reflections on polished metal
   doc.createExtension(EXTMeshoptCompression).setRequired(true)
-    .setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });
+    .setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE });
   await io.write(`public/models/${f}`, doc);
   const out = kb(`public/models/${f}`);
   total += out;

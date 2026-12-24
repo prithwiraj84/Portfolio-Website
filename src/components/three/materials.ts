@@ -19,7 +19,7 @@ function tex(name: string, repeat = 1) {
     t = loader.load(`/textures/${name}.webp`);
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.repeat.set(repeat, repeat);
-    t.anisotropy = 4;
+    t.anisotropy = 8;
     t.colorSpace = THREE.NoColorSpace;
     cache.set(key, t);
   }

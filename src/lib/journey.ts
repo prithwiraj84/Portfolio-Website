@@ -83,8 +83,8 @@ const levels: Key[] = Array.from({ length: 6 }, (_, k) => {
 
 const KEYS: Key[] = [
   // Approach, open, pass through.
-  { sec: "hero", at: 0, p: [0, 2.5, 34], t: [0, 2.5, 0], fov: 34, s: [0, 0.06], mood: DARK, m: { p: [0, 3.2, 43], t: [0, 3.2, 0], s: [0, 0.24] } },
-  { sec: "hero", at: 0.34, p: [0, 3.3, 23], t: [0, 3.3, 0], fov: 34, s: [0, 0], ease: "sine.in", m: { p: [0, 3.6, 30], t: [0, 3.6, 0], s: [0, 0.1] } },
+  { sec: "hero", at: 0, p: [0, 2.5, 34], t: [0, 2.5, 0], fov: 34, s: [0, 0.06], mood: DARK, m: { p: [0, 3.2, 43], t: [0, 3.2, 0], s: [0, 0.24], mood: { fd: 0.0195 } } },
+  { sec: "hero", at: 0.34, p: [0, 3.3, 23], t: [0, 3.3, 0], fov: 34, s: [0, 0], ease: "sine.in", m: { p: [0, 3.6, 30], t: [0, 3.6, 0], s: [0, 0.1], mood: { fd: 0.0195 } } },
   { sec: "hero", at: 0.72, p: [0, 5.3, 8.5], t: [0, 5.5, -6], fov: 42, s: [0, 0], ease: "none", mood: { ...DARK, fd: 0.03 } },
   { sec: "hero", at: 1, p: [0, 5.6, -4], t: [0, 5.4, -20], fov: 46, s: [0, 0], ease: "none" },
 
@@ -126,8 +126,8 @@ const KEYS: Key[] = [
   { sec: "metrics", at: 0.94, p: add(A.field, 6, 2, 25), t: A.field, fov: 34, s: [0.44, 0.02], ease: "none", mood: PAPER, m: { p: add(A.field, 4, 2, 48), s: [0, 0.1] } },
 
   // Lights off, tools out.
-  { sec: "toolkit", at: -0.05, p: add(A.console, -3, 27, 21), t: add(A.console, 0, 0, 0.4), fov: 34, s: [0, 0.14], ease: "sine.inOut", mood: { ...DEEP, env: 1.0, key: 3.6 }, m: { p: add(A.console, -3, 47, 28), s: [0, 0.4], mood: { fd: 0.0105 } } },
-  { sec: "toolkit", at: 1, p: add(A.console, 3, 23.5, 24), t: add(A.console, 0, 0, 0.4), fov: 34, s: [0, 0.14], ease: "none", mood: { ...DEEP, env: 1.0, key: 3.6 }, m: { p: add(A.console, 3, 45, 31), s: [0, 0.4], mood: { fd: 0.0105 } } },
+  { sec: "toolkit", at: -0.05, p: add(A.console, -3, 27, 21), t: add(A.console, 0, 0, 0.4), fov: 34, s: [0, 0.14], ease: "sine.inOut", mood: { ...DEEP, fd: 0.009, env: 1.15, key: 4.2 }, m: { p: add(A.console, -3, 47, 28), s: [0, 0.4], mood: { fd: 0.006 } } },
+  { sec: "toolkit", at: 1, p: add(A.console, 3, 23.5, 24), t: add(A.console, 0, 0, 0.4), fov: 34, s: [0, 0.14], ease: "none", mood: { ...DEEP, fd: 0.009, env: 1.15, key: 4.2 }, m: { p: add(A.console, 3, 45, 31), s: [0, 0.4], mood: { fd: 0.006 } } },
 
   { sec: "research", at: -0.1, p: add(A.terrain, -4, 12, 21), t: add(A.terrain, 0, 0.6, 0), fov: 34, s: [0.14, 0.04], ease: "sine.inOut", mood: { ...SPACE, fd: 0.016, env: 0.5, key: 3 }, m: { p: add(A.terrain, -3, 13, 27), s: [0, 0.3] } },
   { sec: "research", at: 0.5, p: add(A.terrain, -1.5, 5.6, 16.5), t: add(A.terrain, 1.5, 1.2, 0), fov: 34, s: [0.18, 0.06], ease: "sine.inOut", m: { p: add(A.terrain, 0, 7.5, 22), s: [0, 0.32] } },
@@ -150,6 +150,8 @@ export const world = {
   /** 0 → 1 opening move, played once when the first assets are ready */
   intro: 0,
   pointer: { x: 0, y: 0 },
+  /** frames drawn so far, read by the performance script */
+  frames: 0,
   /** 0..1, raised while the contact CTA is hovered or focused */
   dock: 0,
 };

@@ -1,6 +1,6 @@
 "use client";
 import { MeshReflectorMaterial, useTexture } from "@react-three/drei";
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { Activity, useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { smooth, world } from "@/lib/journey";
 import { useStore } from "@/lib/store";
@@ -110,6 +110,7 @@ export function Hall({ floor = -5.6, from = Z0, count = COUNT, reflect = false }
   const lamps = useRef<THREE.InstancedMesh>(null);
   const tier = useStore((s) => s.tier);
   const rough = useTexture("/textures/floor-rough.webp", (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(44 / 13, (count * BAY + 20) / 13); t.anisotropy = 8; });
+  const near = useStore((s) => s.section <= 1);
   const len = count * BAY;
   const mid = from - len / 2;
 
@@ -134,11 +135,13 @@ export function Hall({ floor = -5.6, from = Z0, count = COUNT, reflect = false }
       <instancedMesh ref={piers} args={[geometryOf(n.pier), m.OBSIDIAN, count * 2]} receiveShadow frustumCulled={false} />
       <instancedMesh ref={beams} args={[geometryOf(n.beam), m.GRAPHITE, count]} frustumCulled={false} />
       <instancedMesh ref={lamps} args={[geometryOf(n.lamp), m.LAMP, count]} frustumCulled={false} />
+      {/* The mirror redraws the whole scene, so it sleeps once the hero is behind us */}
+      <Activity mode={near || !reflect ? "visible" : "hidden"}>
       <mesh rotation-x={-Math.PI / 2} position={[0, 0, mid]} receiveShadow>
         <planeGeometry args={[44, len + 20]} />
-        {reflect && tier === "high" ? (
+        {reflect && tier !== "low" ? (
           <MeshReflectorMaterial
-            resolution={512} mirror={0.75} mixBlur={4} mixStrength={64} blur={[180, 48]} mixContrast={1}
+            resolution={tier === "high" ? 1024 : 512} mirror={0.75} mixBlur={4} mixStrength={64} blur={[180, 48]} mixContrast={1}
             depthScale={0}
             color="#0d0e10" metalness={0.5} roughness={0.95} roughnessMap={rough}
           />
@@ -146,6 +149,7 @@ export function Hall({ floor = -5.6, from = Z0, count = COUNT, reflect = false }
           <meshStandardMaterial color="#0a0b0d" metalness={0.6} roughness={0.72} roughnessMap={rough} envMapIntensity={1.5} />
         )}
       </mesh>
+      </Activity>
     </group>
   );
 }

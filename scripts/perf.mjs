@@ -42,7 +42,9 @@ console.log(`[${width}x${height} ${opt.tier ?? "auto"} | ${gpu}] ready ${ready} 
 await page.evaluate(() => {
   window.__f = {}; let last = performance.now();
   const ids = [...document.querySelectorAll(".scene")].map((e) => ({ id: e.id, e }));
-  const tick = (t) => { const mid = innerHeight / 2; const s = ids.find(({ e }) => { const r = e.getBoundingClientRect(); return r.top <= mid && r.bottom > mid; }); if (s) (window.__f[s.id] ??= []).push(t - last); last = t; requestAnimationFrame(tick); };
+  let seen = -1;
+  // Only frames the scene really drew count: it is paced below the display's refresh rate
+  const tick = (t) => { requestAnimationFrame(tick); const n = window.__world?.frames ?? t; if (n === seen) return; seen = n; const mid = innerHeight / 2; const s = ids.find(({ e }) => { const r = e.getBoundingClientRect(); return r.top <= mid && r.bottom > mid; }); if (s) (window.__f[s.id] ??= []).push(t - last); last = t; };
   requestAnimationFrame(tick);
 });
 const max = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
@@ -50,15 +52,15 @@ const secs = Number(opt.secs ?? 36), step = max / (secs * 20);
 await page.mouse.move(width / 2, height / 2);
 const s0 = Date.now();
 for (let i = 1; i <= secs * 20; i++) {
-  if (opt.touch) await page.evaluate((y) => window.scrollTo(0, y), step * i); else await page.mouse.wheel(0, step / 0.95);
+  if (opt.touch) await page.evaluate((y) => window.scrollTo(0, y), step * i); else await page.mouse.wheel(0, (step / 0.95) * Number(opt.dpr ?? 1)); // wheel deltas are in screen pixels
   const wait = s0 + i * 50 - Date.now();
   if (wait > 0) await page.waitForTimeout(wait);
 }
-const { f, v, y } = await page.evaluate(() => ({ f: window.__f, v: window.__v, y: scrollY }));
+const { f, v, y, c } = await page.evaluate(() => ({ f: window.__f, v: window.__v, y: scrollY, c: `${document.querySelector("canvas")?.width}x${document.querySelector("canvas")?.height} canvas on ${Math.round(innerWidth * devicePixelRatio)}x${Math.round(innerHeight * devicePixelRatio)} screen pixels` }));
 const q = (a, p) => [...a].sort((x, z) => x - z)[Math.min(a.length - 1, Math.floor(a.length * p))];
 const all = Object.values(f).flat();
 for (const [id, a] of Object.entries(f)) console.log(`  ${id.padEnd(15)} median ${q(a, 0.5).toFixed(1)} ms  p95 ${q(a, 0.95).toFixed(1)}  worst ${Math.max(...a).toFixed(0)}  (${Math.round((1000 * a.length) / a.reduce((x, z) => x + z, 0))} fps avg)`);
-console.log(`  overall ${Math.round((1000 * all.length) / all.reduce((x, z) => x + z, 0))} fps avg, ${((100 * all.filter((x) => x > 34).length) / all.length).toFixed(1)}% frames over 34 ms | reached ${Math.round((100 * y) / max)}% | CLS ${v.cls.toFixed(4)} | whole page ${kb(total)}`);
+console.log(`  overall ${Math.round((1000 * all.length) / all.reduce((x, z) => x + z, 0))} fps avg, ${((100 * all.filter((x) => x > 34).length) / all.length).toFixed(1)}% frames over 34 ms | reached ${Math.round((100 * y) / max)}% | CLS ${v.cls.toFixed(4)} | whole page ${kb(total)} | ${c}`);
 for (const [k, n] of issues) console.log(`  x${n} ${k}`);
 if (!issues.size) console.log("  console clean");
 await browser.close();

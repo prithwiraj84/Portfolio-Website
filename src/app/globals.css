@@ -76,6 +76,8 @@ body {
 /* Scenery passes behind the nav: a fade of the room's own colour keeps every link readable. */
 .navbar::before { content: ""; position: absolute; inset: 0 0 -2.25rem; z-index: -1; pointer-events: none; background-color: rgb(8 9 10 / 0.8); mask-image: linear-gradient(#000 25%, rgb(0 0 0 / 0.55) 60%, transparent); transition: background-color 0.7s; }
 [data-tone="ivory"] .navbar::before { background-color: rgb(235 231 224 / 0.8); }
+/* Headings start right under the nav in tall frames: the fade must not reach them */
+@media (max-width: 639px), (max-aspect-ratio: 999/1000) { .navbar::before { inset: 0; } }
 .pin::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 0.6s; background: var(--scrim, none); }
 .scene[data-live] .pin::before { opacity: 1; }
 
