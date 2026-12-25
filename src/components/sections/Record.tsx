@@ -54,10 +54,8 @@ export function MetricsSection() {
 
 export function ToolkitSection() {
   return (
-    <section id="toolkit" className="scene h-[260svh]" data-tone="dark" aria-labelledby="tool-title">
-      <div className="pin flex flex-col justify-between [--scrim:linear-gradient(0deg,rgb(8_9_10/.94)_30%,rgb(8_9_10/.4)_48%,transparent_60%)]">
-        <Beat from={-0.2} to={1.02} className="flex h-full flex-col justify-between"><Toolkit /></Beat>
-      </div>
+    <section id="toolkit" className="scene" data-tone="dark" aria-labelledby="tool-title">
+      <div className="pin"><Toolkit /></div>
     </section>
   );
 }

@@ -1,5 +1,7 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useSyncExternalStore } from "react";
+import { stopOf, WORLDS } from "./ecosystem";
 import { useStore } from "./store";
 
 /**
@@ -30,7 +32,7 @@ export const AT = {
   board: [0, -100, -326] as V3,
   conduit: [0, -100, -424] as V3,
   field: [104, -96, -428] as V3,
-  console: [104, -104, -470] as V3,
+  ecosystem: [104, -104, -470] as V3,
   terrain: [104, -112, -540] as V3,
   cipher: [104, -108, -610] as V3,
   finale: [104, -106, -676] as V3,
@@ -60,7 +62,8 @@ type Pose = {
 /** Where a tall camera stands much further back, `mood.fd` drops to match, or fog would swallow the subject. */
 type Alt = Pose & { mood?: Partial<Rig> };
 /** `m` replaces the pose in tall frames, `l` on phones held sideways. */
-type Key = Pose & { sec: SectionId; at: number; mood?: Partial<Rig>; ease?: string; m?: Alt; l?: Alt };
+type Key = Pose & { sec: SectionId; at: number; mood?: Partial<Rig>; ease?: string; m?: Alt; l?: Alt; only?: "wide" | "tour"; /** stand back in squarer windows, so the whole gallery stays in frame */ fit?: true };
+type Frame = "tall" | "short" | "wide";
 
 const add = (a: V3, x: number, y: number, z: number): V3 => [a[0] + x, a[1] + y, a[2] + z];
 const A = AT;
@@ -80,6 +83,21 @@ const levels: Key[] = Array.from({ length: 6 }, (_, k) => {
   const a = lvl(k);
   return [{ ...a, at: a.at - 0.032 }, { ...a, at: a.at + 0.032, ease: "none", p: add(a.p!, k % 2 ? 0.8 : -0.8, -0.35, -0.4) }];
 }).flat();
+
+const GALLERY = { ...DEEP, fd: 0.0085, env: 0.62, key: 1.7, rim: 1.5 };
+/** One stop per piece, held long enough to read, for frames too narrow to hang all seven. */
+function tourKeys(short: boolean): Key[] {
+  const n = WORLDS.length, W = innerWidth, H = innerHeight;
+  const nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav")) * parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const top = 1 - (2 * (nav + (document.querySelector<HTMLElement>(".eco-head")?.offsetHeight ?? 90))) / H - 0.03;
+  const copy = [...document.querySelectorAll<HTMLElement>(".eco-copy")];
+  return WORLDS.flatMap((_, i) => {
+    const low = -1 + (2 * ((copy[i]?.offsetHeight ?? 290) + H * 0.035)) / H + 0.07;
+    const { p, t, s } = stopOf(i, 34, W / H, short ? [0.0, 0.94, -0.9, 0.78] : [-0.95, 0.95, Math.min(low, top - 0.3), top]);
+    const base = { sec: "toolkit" as const, p: add(A.ecosystem, ...p), t: add(A.ecosystem, ...t), fov: 34, s, mood: { ...GALLERY, fd: 0.008 } };
+    return [{ ...base, at: (i + 0.24) / n, ease: i ? "sine.inOut" : "sine.out" }, { ...base, at: (i + 0.8) / n, ease: "none" }];
+  });
+}
 
 const KEYS: Key[] = [
   // Approach, open, pass through.
@@ -125,9 +143,12 @@ const KEYS: Key[] = [
   { sec: "metrics", at: -0.05, p: add(A.field, -9, 3, 27), t: A.field, fov: 34, s: [0.44, 0.02], ease: "sine.inOut", mood: PAPER, m: { p: add(A.field, -4, 3, 48), s: [0, 0.1] } },
   { sec: "metrics", at: 0.94, p: add(A.field, 6, 2, 25), t: A.field, fov: 34, s: [0.44, 0.02], ease: "none", mood: PAPER, m: { p: add(A.field, 4, 2, 48), s: [0, 0.1] } },
 
-  // Lights off, tools out.
-  { sec: "toolkit", at: -0.05, p: add(A.console, -3, 27, 21), t: add(A.console, 0, 0, 0.4), fov: 34, s: [0, 0.14], ease: "sine.inOut", mood: { ...DEEP, fd: 0.009, env: 1.15, key: 4.2 }, m: { p: add(A.console, -3, 47, 28), s: [0, 0.4], mood: { fd: 0.006 } } },
-  { sec: "toolkit", at: 1, p: add(A.console, 3, 23.5, 24), t: add(A.console, 0, 0, 0.4), fov: 34, s: [0, 0.14], ease: "none", mood: { ...DEEP, fd: 0.009, env: 1.15, key: 4.2 }, m: { p: add(A.console, 3, 45, 31), s: [0, 0.4], mood: { fd: 0.006 } } },
+  // Lights off. Over the field, down into the gallery, then out between the pieces.
+  { sec: "toolkit", at: -0.18, only: "wide", p: add(A.field, 0, 13, -1), t: add(A.ecosystem, 0, 5, 0), fov: 34, s: [0, 0], ease: "sine.in", mood: { ...GALLERY, fd: 0.014 } },
+  { sec: "toolkit", at: 0.06, only: "wide", fit: true, p: add(A.ecosystem, -3.4, 7.6, 31), t: add(A.ecosystem, 0, 3.1, 0), fov: 34, s: [0, 0.02], ease: "sine.out", mood: GALLERY },
+  { sec: "toolkit", at: 0.92, only: "wide", fit: true, p: add(A.ecosystem, 2.2, 6.6, 29), t: add(A.ecosystem, 0, 3.1, 0), fov: 34, s: [0, 0.02], ease: "none", mood: GALLERY },
+  { sec: "toolkit", at: 1.16, only: "wide", p: add(A.ecosystem, -1.6, 4.2, 5), t: add(A.ecosystem, -1.8, 3.2, -14), fov: 40, s: [0, 0], ease: "sine.in", mood: GALLERY },
+  { sec: "toolkit", at: 0, only: "tour" },
 
   { sec: "research", at: -0.1, p: add(A.terrain, -4, 12, 21), t: add(A.terrain, 0, 0.6, 0), fov: 34, s: [0.14, 0.04], ease: "sine.inOut", mood: { ...SPACE, fd: 0.016, env: 0.5, key: 3 }, m: { p: add(A.terrain, -3, 13, 27), s: [0, 0.3] } },
   { sec: "research", at: 0.5, p: add(A.terrain, -1.5, 5.6, 16.5), t: add(A.terrain, 1.5, 1.2, 0), fov: 34, s: [0.18, 0.06], ease: "sine.inOut", m: { p: add(A.terrain, 0, 7.5, 22), s: [0, 0.32] } },
@@ -158,6 +179,10 @@ export const world = {
 
 /** Same query as the `tall` CSS variant, so copy and camera always agree on the layout. */
 export const TALL = "(max-width: 639px), (max-aspect-ratio: 999/1000)";
+/** Upright and very short frames: the toolkit is a tour of single pieces instead of one gallery. */
+const TOUR = `${TALL}, (max-height: 560px)`;
+const watch = (f: () => void) => { const q = matchMedia(TOUR); q.addEventListener("change", f); return () => q.removeEventListener("change", f); };
+export const useTour = () => useSyncExternalStore(watch, () => matchMedia(TOUR).matches, () => false);
 
 export const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 /** Progress of v through [a, b], clamped and optionally smoothed. */
@@ -180,14 +205,14 @@ function measure() {
   });
 }
 
-type Frame = "tall" | "short" | "wide";
 const frame = (): Frame => (matchMedia(TALL).matches ? "tall" : matchMedia("(max-height: 560px)").matches ? "short" : "wide");
 
 function toRig(k: Key, f: Frame, prev: Rig): Rig {
   const alt = f === "tall" ? k.m : f === "short" ? k.l : undefined;
   const o = { ...k, ...alt };
-  const [x, y, z] = o.p!;
   const [tx, ty, tz] = o.t!;
+  const back = k.fit ? Math.max(1, (2.06 * innerHeight) / innerWidth) ** 0.7 : 1;
+  const [x, y, z] = o.p!.map((v, i) => o.t![i] + (v - o.t![i]) * back);
   return { ...prev, x, y, z, tx, ty, tz, fov: o.fov ?? prev.fov, sx: o.s?.[0] ?? 0, sy: o.s?.[1] ?? 0, ...k.mood, ...alt?.mood };
 }
 
@@ -207,7 +232,8 @@ export function startJourney(reduced: boolean) {
       const s = spans.find((q) => q.id === k.sec);
       return s ? s.top + k.at * s.run : 0;
     };
-    let state = toRig(KEYS[0], f, world.rig);
+    const keys = KEYS.flatMap((k) => (!k.only ? [k] : k.only === "wide" ? (f === "wide" ? [k] : []) : f === "wide" ? [] : tourKeys(f === "short")));
+    let state = toRig(keys[0], f, world.rig);
     const start = { ...state };
 
     if (reduced) {
@@ -220,8 +246,8 @@ export function startJourney(reduced: boolean) {
 
     tl = gsap.timeline({ defaults: { overwrite: false }, paused: true });
     tl.set(world.rig, start, 0);
-    let t = Math.max(0, at(KEYS[0]));
-    for (const k of KEYS.slice(1)) {
+    let t = Math.max(0, at(keys[0]));
+    for (const k of keys.slice(1)) {
       const end = Math.min(max, Math.max(t + 1, at(k)));
       state = toRig(k, f, state);
       tl.to(world.rig, { ...state, duration: end - t, ease: k.ease ?? "sine.inOut" }, t);

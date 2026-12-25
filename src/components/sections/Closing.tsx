@@ -15,7 +15,8 @@ export function ContactSection() {
           <Beat from={0.2} className="grid gap-x-8 gap-y-2 border-t border-[var(--line)] py-5 short:py-1.5 text-[0.98rem] tracking-[-0.012em] wide:grid-cols-12 wide:items-center">
             <Fx className="font-display font-medium uppercase leading-tight tracking-[-0.02em] wide:col-span-4">{site.name}<br />{site.role}</Fx>
             <Fx i={1} className="t-serif text-[1.15rem] text-fg-2 wide:col-span-5">Designed with intent. Engineered with precision.</Fx>
-            <Fx i={2} className="flex gap-6 wide:col-span-3 wide:justify-end">
+            <Fx i={2} className="flex flex-wrap gap-x-6 wide:col-span-3 wide:justify-end">
+              <a className="link" href="/profile">Profile</a>
               <a className="link" href={site.linkedin} target="_blank" rel="me noreferrer">LinkedIn<span className="sr-only">, opens in a new tab</span></a>
               <a className="link" href={site.github} target="_blank" rel="me noreferrer">GitHub<span className="sr-only">, opens in a new tab</span></a>
             </Fx>

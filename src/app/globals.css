@@ -80,6 +80,8 @@ body {
 @media (max-width: 639px), (max-aspect-ratio: 999/1000) { .navbar::before { inset: 0; } }
 .pin::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 0.6s; background: var(--scrim, none); }
 .scene[data-live] .pin::before { opacity: 1; }
+/* Slides in over a bright landscape: no hard upper edge */
+#research .pin::before { mask-image: linear-gradient(transparent, #000 16%); }
 
 /* --------------------------------------------------------------- beats */
 .js .beat { --d: 0ms; }
@@ -124,6 +126,55 @@ body {
   .cta:hover svg { transform: translateX(0.3rem); }
   .link:hover::after { transform: scaleX(0); transform-origin: 100% 50%; }
 }
+
+/* ------------------------------------------------ toolkit exhibition */
+#toolkit { height: 360svh; }
+.eco-head { position: relative; z-index: 2; width: fit-content; }
+.eco-head > div { padding-top: 2.6vh; transition: opacity 0.6s var(--out), transform 0.9s var(--out), visibility 0s; }
+.eco-head > div[data-away] { opacity: 0; visibility: hidden; transform: translate3d(-2rem, 0, 0); transition: opacity 0.4s, transform 0.6s var(--inout), visibility 0s 0.6s; }
+.eco-head h2 { margin-top: 0.7rem; font-size: clamp(2.2rem, min(4.5vw, 8.6vh), 5.8rem); }
+.eco-say { margin-top: clamp(0.8rem, 2.2vh, 1.4rem); min-height: 6.4rem; }
+
+.eco-map > ul { transition: opacity 0.5s; }
+.eco-map > ul[data-away] { opacity: 0; }
+.eco-tag { position: absolute; left: 0; top: 0; width: max-content; max-width: 17.5rem; opacity: 0; transition: opacity 0.6s; will-change: transform; }
+.eco-tag[data-up="true"] { opacity: 1; }
+.eco-tag[data-up="true"][data-dim] { opacity: 0.42; }
+.eco-tag:not([data-up="true"]) * { pointer-events: none !important; }
+.eco-tag h3 button { display: flex; align-items: baseline; gap: 0.6rem; min-height: 2rem; text-align: left; }
+.eco-tag h3 .t-serif { font-size: clamp(1.3rem, 1.75vw, 2rem); transition: color 0.3s; }
+.eco-tag h3 .t-mono { font-size: 0.78rem; color: var(--fg-2); }
+.eco-tag > ul { display: flex; flex-wrap: wrap; column-gap: 0.85rem; }
+.eco-tag > ul button { min-height: 1.75rem; font-size: 0.98rem; letter-spacing: -0.01em; color: var(--fg-2); transition: color 0.25s; }
+:is(#eco-tag-mind, #eco-tag-cloud) { max-width: none; }
+@media (max-width: 1180px) { .eco-tag > ul { column-gap: 0.7rem; } .eco-tag > ul button { font-size: 0.9rem; } }
+.eco-tag[data-side="c"] h3 button, .eco-tag[data-side="c"] > ul { justify-content: center; }
+.eco-tag[data-side="c"] h3 button { margin-inline: auto; }
+.eco-tag > ul button[data-on] { color: var(--color-signal); }
+@media (hover: hover) { .eco-tag > ul button:hover { color: var(--color-signal); } }
+
+.eco-panel { position: absolute; z-index: 3; left: var(--pad); top: calc(var(--nav) + 2.6vh); bottom: clamp(1.5rem, 3.4vh, 2.75rem); width: min(25rem, 34vw); display: flex; flex-direction: column; opacity: 0; visibility: hidden; transform: translate3d(-1.5rem, 0, 0); transition: opacity 0.35s, transform 0.5s var(--inout), visibility 0s 0.5s; }
+.js .scene .eco-panel:not([data-open]) * { pointer-events: none; }
+.eco-panel[data-open] { opacity: 1; visibility: visible; transform: none; transition: opacity 0.7s 0.45s var(--out), transform 1s 0.45s var(--out), visibility 0s; }
+.eco-panel::before { content: ""; position: absolute; z-index: -1; inset: -6rem -9rem -4rem calc(var(--pad) * -1); background: linear-gradient(90deg, rgb(8 9 10 / 0.82) 42%, transparent); pointer-events: none; }
+.eco-back { align-self: flex-start; margin-bottom: auto; }
+.eco-panel h3 { font-size: clamp(2.4rem, 4vw, 4.4rem); line-height: 1; outline: none; }
+.eco-panel > ul { margin-top: clamp(0.9rem, 2.6vh, 1.8rem); }
+.eco-panel > ul button { display: block; width: 100%; padding: 0.16rem 0; text-align: left; font-family: var(--font-display); font-weight: 500; font-size: clamp(1.3rem, min(1.9vw, 3.5vh), 2.1rem); line-height: 1.2; letter-spacing: -0.035em; color: var(--fg-2); transition: color 0.25s, transform 0.5s var(--out); }
+.eco-panel > ul[data-many] button { font-size: clamp(1.15rem, min(1.6vw, 3vh), 1.8rem); }
+.eco-panel > ul button[aria-pressed="true"] { color: var(--color-signal); transform: translateX(0.7rem); }
+@media (hover: hover) { .eco-panel > ul button:hover { color: var(--fg); } .eco-panel > ul button[aria-pressed="true"]:hover { color: var(--color-signal); } }
+.eco-note { min-height: 5.6rem; margin-top: 1.1rem; max-width: 32ch; }
+
+/* The tour: one piece per stop. Phones, upright tablets, sideways phones, and any visit without a live scene */
+.eco-tour, .eco-tour picture, .eco-all { display: none; }
+.eco-stop { position: absolute; inset: auto var(--pad) clamp(1.5rem, 3.4vh, 2.75rem); }
+.eco-stop h3 { font-size: clamp(2.1rem, 9vw, 3.4rem); line-height: 1.02; }
+.eco-line { margin-top: 0.35rem; max-width: 34ch; }
+.eco-pick { display: flex; flex-wrap: wrap; column-gap: 1.25rem; margin-top: 0.6rem; }
+.eco-pick button { min-height: 2.4rem; font-family: var(--font-display); font-weight: 500; font-size: 1.2rem; letter-spacing: -0.025em; color: var(--fg-2); transition: color 0.25s; }
+.eco-pick button[aria-pressed="true"] { color: var(--color-signal); }
+.eco-stop .eco-note { margin-top: 0.4rem; min-height: 5rem; }
 
 /* ------------------------------------------------------------- cursor */
 .cursor { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; display: none; }
@@ -172,6 +223,33 @@ html[data-tone="ivory"] .cursor b { color: var(--color-ivory); background: #1315
 }
 
 /* Outside the layers on purpose: these must win over utility classes */
+/* The scene puts focus here so the piece is announced; it is not a control */
+.eco-panel h3:focus-visible { outline: none; }
+@media (max-width: 639px), (max-aspect-ratio: 999/1000), (max-height: 560px) {
+  #toolkit { height: 720svh; }
+  .eco-map, .eco-panel, .eco-say { display: none; }
+  .eco-tour { display: block; }
+  .eco-head > div { padding-top: 0.4rem; }
+  .eco-head h2 { margin-top: 0.3rem; font-size: clamp(1.7rem, 7.4vw, 3.4rem); }
+}
+@media (max-height: 720px) { .eco-line { display: none; } }
+@media (max-height: 560px) and (min-aspect-ratio: 1/1) {
+  .eco-stop { inset: auto auto clamp(1rem, 3vh, 2rem) var(--pad); width: 46vw; }
+  .eco-stop h3 { font-size: 1.7rem; }
+  .eco-head h2 { font-size: 1.35rem; }
+  .eco-line { display: none; }
+  .eco-pick button { min-height: 1.9rem; font-size: 1.05rem; }
+  .eco-stop .eco-note { min-height: 3.6rem; }
+}
+/* No live scene: the same tour over a rendered picture of each piece */
+html[data-scene="static"] {
+  #toolkit { height: 720svh; }
+  .eco-map, .eco-panel, .eco-say { display: none; }
+  .eco-tour { display: block; }
+  .eco-tour picture { display: block; position: fixed; inset: 0; z-index: -1; }
+  .eco-tour img { width: 100%; height: 100%; object-fit: cover; transition: opacity 0.7s; }
+  .beat:not([data-state="on"]) picture img { opacity: 0; }
+}
 /* Still pages: reduced motion, and any visit without JavaScript. Every section keeps its
    composition over a rendered frame of its scene; nothing is pinned and nothing travels. */
 :is(html[data-motion="reduced"], html:not(.js)) {
@@ -203,6 +281,21 @@ html[data-tone="ivory"] .cursor b { color: var(--color-ivory); background: #1315
   #metrics dl .beat { justify-content: flex-end; }
   #metrics dd { font-size: clamp(4.5rem, 7vw, 9rem); }
   #metrics dt .t-mid { font-size: clamp(1.3rem, 1.9vw, 2.4rem); }
+
+  /* The toolkit reads as a printed catalogue: the gallery, then one spread per piece */
+  #toolkit { background-size: 100% auto; background-position: 50% 0; }
+  #toolkit .pin { --scrim: linear-gradient(0deg, #08090a calc(100% - 56vw), transparent calc(100% - 40vw)); height: auto; padding-bottom: 0; }
+  .eco-map, .eco-panel, .eco-pick, .eco-note, .eco-say { display: none; }
+  .eco-head { min-height: 46vw; }
+  .eco-tour { display: grid; gap: clamp(3rem, 9vh, 6rem); padding-bottom: clamp(4rem, 10vh, 8rem); }
+  .eco-stop { position: relative; inset: auto; width: auto; display: grid; grid-template-columns: 7fr 5fr; gap: clamp(1.5rem, 4vw, 4.5rem); align-items: center; }
+  .eco-stop:nth-child(even) { grid-template-columns: 5fr 7fr; }
+  .eco-stop:nth-child(even) picture { order: 2; }
+  .eco-tour picture { display: block; position: static; }
+  .eco-tour img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: 78% 50%; opacity: 1 !important; }
+  .eco-all { display: grid; gap: 0.9rem; margin-top: 1.4rem; }
+  .eco-all dt { font-family: var(--font-display); font-weight: 500; font-size: 1.2rem; letter-spacing: -0.025em; }
+  .eco-all dd { color: var(--fg-2); line-height: 1.4; max-width: 44ch; }
 }
 #hero { --frame: url(/stills/hero.webp); --frame-tall: url(/stills/hero-tall.webp); }
 #about { --frame: url(/stills/about.webp); --frame-tall: url(/stills/about-tall.webp); }
@@ -229,5 +322,11 @@ html[data-tone="ivory"] .cursor b { color: var(--color-ivory); background: #1315
     #capabilities .pin { grid-template-columns: 1fr; padding-top: 100vw; }
     #experience .pin, #metrics .pin { padding-top: 100vw; }
     #metrics dl { grid-template-columns: 1fr 1fr; }
+    #toolkit { background-position: 50% calc(var(--nav) + 8.5rem); }
+    #toolkit .pin { --scrim: none !important; padding-top: calc(var(--nav) + 1rem); }
+    .eco-head { min-height: calc(8.5rem + 52vw); }
+    .eco-stop, .eco-stop:nth-child(even) { grid-template-columns: 1fr; gap: 1.25rem; }
+    .eco-stop:nth-child(even) picture { order: 0; }
+    .eco-tour img { aspect-ratio: 1; object-position: 50% 26%; }
   }
 }

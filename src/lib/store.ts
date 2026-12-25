@@ -14,7 +14,11 @@ type State = {
   /** index into SECTIONS of the section under the viewport centre */
   section: number;
   menu: boolean;
+  /** toolkit: the tool being shown, the piece stepped up to, the piece under the pointer, the piece the tour has reached */
   tech: string | null;
+  world: number | null;
+  hover: number | null;
+  stop: number;
   epoch: number;
   epochPinned: boolean;
   set: (s: Partial<Omit<State, "set">>) => void;
@@ -29,6 +33,9 @@ export const useStore = create<State>((set) => ({
   section: 0,
   menu: false,
   tech: null,
+  world: null,
+  hover: null,
+  stop: 0,
   epoch: 0,
   epochPinned: false,
   set,

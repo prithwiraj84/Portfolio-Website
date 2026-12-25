@@ -14,6 +14,9 @@ Conventions
     OBSIDIAN  polished near-black         IVORY     warm ceramic
     GLASS     translucent                 SIGNAL    emissive cyan (data / live state)
     LAMP      emissive warm light         FLOW      metal conduit, UV.x runs along the path
+  Used by the toolkit exhibition only (src/components/three/stations/ecosystem):
+    ALU       polished aluminium          CERAMIC   gloss black ceramic
+    ANODIZED  bronze-grey anodised metal  SMOKE     smoked glass    CRYSTAL  faceted crystal
 * FLOW meshes keep authored UVs: u = 0..1 along the conduit, v = random phase.
 """
 import math
@@ -46,6 +49,12 @@ MATERIALS = {
     "SIGNAL": ((0.02, 0.10, 0.12), 0.0, 0.4, (0.18, 0.80, 0.95), 6.0, 0),
     "LAMP": ((0.10, 0.09, 0.08), 0.0, 0.4, (1.0, 0.86, 0.68), 8.0, 0),
     "FLOW": ((0.30, 0.31, 0.33), 1.0, 0.34, None, 0, 0),
+    # Toolkit exhibition only
+    "ALU": ((0.80, 0.81, 0.82), 1.0, 0.14, None, 0, 0),
+    "CERAMIC": ((0.010, 0.010, 0.012), 0.0, 0.10, None, 0, 0),
+    "ANODIZED": ((0.16, 0.145, 0.125), 1.0, 0.36, None, 0, 0),
+    "SMOKE": ((0.30, 0.34, 0.37), 0.0, 0.08, None, 0, 0.85),
+    "CRYSTAL": ((0.80, 0.92, 0.95), 0.0, 0.03, None, 0, 0.95),
 }
 
 
@@ -286,7 +295,7 @@ def rounded_path(pts, radius, n=5):
     return out
 
 
-def text_mesh(string, font, size, depth, bevel=0.0, align="LEFT", res=8):
+def text_mesh(string, font, size, depth, bevel=0.0, align="LEFT", res=8, bres=2):
     """Extruded type as a mesh standing upright (reads from -Y)."""
     cu = bpy.data.curves.new("txt", "FONT")
     cu.body = string
@@ -294,7 +303,7 @@ def text_mesh(string, font, size, depth, bevel=0.0, align="LEFT", res=8):
     cu.size = size
     cu.extrude = depth / 2
     cu.bevel_depth = bevel
-    cu.bevel_resolution = 2
+    cu.bevel_resolution = bres
     cu.align_x = align
     cu.resolution_u = res
     ob = bpy.data.objects.new("txt", cu)
@@ -310,6 +319,51 @@ def text_mesh(string, font, size, depth, bevel=0.0, align="LEFT", res=8):
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
     bmesh.ops.transform(bm, matrix=Matrix.Rotation(math.pi / 2, 4, "X"), verts=bm.verts)
     return bm
+
+
+def soften(ob):
+    """Weighted normals for parts whose bevels came with the mesh (type, lathed parts)."""
+    w = ob.modifiers.new("WN", "WEIGHTED_NORMAL")
+    w.keep_sharp = True
+    w.weight = 80
+    return ob
+
+
+def rrect(w, h, r, n=5, cx=0.0, cz=0.0):
+    """Rounded rectangle, counter-clockwise."""
+    out = []
+    for qx, qz, a0 in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)):
+        for i in range(n + 1):
+            a = math.radians(a0 + 90 * i / n)
+            out.append((cx + qx * (w / 2 - r) + r * math.cos(a), cz + qz * (h / 2 - r) + r * math.sin(a)))
+    return out
+
+
+def frame(bm, w, h, r, t, d0, d1, n=5, cx=0.0, cz=0.0):
+    """Rounded rectangular frame in the XZ plane, `t` thick, between two depths."""
+    O, I = rrect(w, h, r, n, cx, cz), rrect(w - 2 * t, h - 2 * t, max(r - t, 0.004), n, cx, cz)
+    V = [[bm.verts.new((x, d, z)) for x, z in p] for p, d in ((O, d0), (I, d0), (I, d1), (O, d1))]
+    m = len(O)
+    for i in range(m):
+        j = (i + 1) % m
+        for k in range(4):
+            a, b = V[k], V[(k + 1) % 4]
+            bm.faces.new((a[i], a[j], b[j], b[i]))
+
+
+def strut(bm, a, b, r, uv, u0, u1, phase, sides=3):
+    """Straight string whose u runs u0..u1, so light can travel across many strings in step."""
+    a, b = Vector(a), Vector(b)
+    d = (b - a).normalized()
+    x = d.orthogonal().normalized()
+    y = d.cross(x)
+    A, B = ([bm.verts.new(p + (x * math.cos(TAU * k / sides) + y * math.sin(TAU * k / sides)) * r) for k in range(sides)] for p in (a, b))
+    for k in range(sides):
+        l = (k + 1) % sides
+        f = bm.faces.new((A[k], A[l], B[l], B[k]))
+        f.smooth = True
+        for lp, u in zip(f.loops, (u0, u0, u1, u1)):
+            lp[uv].uv = (u, phase)
 
 
 # --------------------------------------------------------------- AO bake

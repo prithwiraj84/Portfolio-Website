@@ -3,7 +3,8 @@ import { Environment, useGLTF } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Suspense, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
-import { AT, SECTIONS, world, type SectionId } from "@/lib/journey";
+import { focusWorld } from "@/lib/ecosystem";
+import { AT, SECTIONS, useTour, world, type SectionId } from "@/lib/journey";
 import { useStore, type Tier } from "@/lib/store";
 import { Dust } from "./Atmosphere";
 import { Effects } from "./Effects";
@@ -11,8 +12,9 @@ import { Pace } from "./Pace";
 import { Rig } from "./Rig";
 import { Finale, Identity } from "./stations/Burr";
 import { Disciplines } from "./stations/Disciplines";
+import { Ecosystem } from "./stations/ecosystem/Ecosystem";
 import { Hero } from "./stations/Hero";
-import { Cipher, Conduit, Console, Field } from "./stations/Record";
+import { Cipher, Conduit, Field } from "./stations/Record";
 import { Terrain } from "./stations/Terrain";
 import { Humanizer, Lulc, Nas, Omnivra } from "./stations/Works";
 import { Station } from "./util";
@@ -20,7 +22,7 @@ import { Station } from "./util";
 const MODELS: Partial<Record<SectionId, string[]>> = {
   about: ["burr"], capabilities: ["d1_ai", "d2_stack", "d3_backend", "d4_database", "d5_cloud", "d6_agents"],
   "work-omnivra": ["cortex"], "work-humanizer": ["pinfield"], "work-lulc": ["satellite", "strata"], "work-nas": ["board"],
-  experience: ["conduit"], toolkit: ["console"], research: ["terrain", "optic"], education: ["cipher"],
+  experience: ["conduit"], toolkit: ["e1_code", "e2_interface", "e3_server", "e4_mind", "e5_archive", "e6_cloud", "e7_ledger"], research: ["terrain", "optic"], education: ["cipher"],
 };
 
 // First-view progress, monotonic, from real network items
@@ -59,6 +61,7 @@ function Preload() {
 }
 
 function Stations() {
+  const tour = useTour();
   return (
     <>
       <Suspense fallback={null}><Station id="about" at={AT.about} radius={46}><Identity /></Station></Suspense>
@@ -69,7 +72,7 @@ function Stations() {
       <Suspense fallback={null}><Station id="work-nas" at={AT.board} radius={54}><Nas /></Station></Suspense>
       <Suspense fallback={null}><Station id="experience" at={AT.conduit} radius={74}><Conduit /></Station></Suspense>
       <Suspense fallback={null}><Station id="metrics" at={AT.field} radius={56}><Field /></Station></Suspense>
-      <Suspense fallback={null}><Station id="toolkit" at={AT.console} radius={64}><Console /></Station></Suspense>
+      <Suspense fallback={null}><Station id="toolkit" at={AT.ecosystem} radius={78}><Ecosystem isTour={tour} /></Station></Suspense>
       <Suspense fallback={null}><Station id="research" at={AT.terrain} radius={48}><Terrain /></Station></Suspense>
       <Suspense fallback={null}><Station id="education" at={AT.cipher} radius={36}><Cipher /></Station></Suspense>
       <Suspense fallback={null}><Station id="contact" at={AT.finale} radius={44}><Finale /></Station></Suspense>
@@ -114,7 +117,7 @@ export default function Experience() {
         // Reading link logs stalls the main thread; keep them for development
         gl.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
         // If the GPU drops the context for good, fall back to rendered stills.
-        gl.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); window.setTimeout(() => { if (gl.getContext().isContextLost()) useStore.getState().set({ scene: "static", ready: true }); }, 2500); });
+        gl.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); window.setTimeout(() => { if (gl.getContext().isContextLost()) { document.documentElement.dataset.scene = "static"; useStore.getState().set({ scene: "static", ready: true }); } }, 2500); });
       }}
       aria-hidden
       tabIndex={-1}
@@ -135,6 +138,7 @@ export default function Experience() {
 }
 
 if (typeof window !== "undefined") {
-  const w = window as unknown as { __world?: typeof world };
-  if (process.env.NODE_ENV !== "production" || location.search.includes("inspect")) w.__world = world;
+  const w = window as unknown as { __world?: typeof world; __step?: (i: number | null, tech?: string) => void };
+  // For the capture and test scripts: read the journey, and step up to a toolkit piece without waiting
+  if (process.env.NODE_ENV !== "production" || location.search.includes("inspect")) { w.__world = world; w.__step = (i, tech) => focusWorld(i, AT.ecosystem, tech, true); }
 }

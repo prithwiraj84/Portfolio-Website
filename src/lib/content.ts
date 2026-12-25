@@ -5,10 +5,12 @@ export const site = {
   role: "AI Full Stack Engineer",
   title: "Prithwiraj Das | AI Full Stack Engineer",
   description:
-    "AI Full Stack Engineer building intelligent applications, autonomous multi-agent systems, and scalable digital products.",
+    "Prithwiraj Das is an AI Full Stack Engineer building multi-agent systems, intelligent applications and scalable backends with LangGraph, FastAPI and Next.js.",
   email: "prithwirajdas84@gmail.com",
   linkedin: "https://www.linkedin.com/in/prithwiraj-das-953407266/",
   github: "https://github.com/prithwiraj84",
+  /** When the facts last changed: shown on /profile and given to search engines */
+  updated: "2026-12-25",
 } as const;
 
 export const nav = [

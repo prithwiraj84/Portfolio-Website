@@ -31,7 +31,7 @@ let offscreen: THREE.WebGLRenderTarget | null = null;
  * Starts compiling everything under `root` without waiting. Drivers link in the background,
  * so a station that mounts two sections early costs nothing on the frame it appears.
  */
-function warm(root: THREE.Object3D, gl: THREE.WebGLRenderer, camera: THREE.Camera, scene: THREE.Scene) {
+export function warm(root: THREE.Object3D, gl: THREE.WebGLRenderer, camera: THREE.Camera, scene: THREE.Scene) {
   const post = gl.toneMapping === THREE.NoToneMapping;
   const prev = gl.getRenderTarget();
   if (post) gl.setRenderTarget((offscreen ??= new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType })));

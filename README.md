@@ -21,13 +21,25 @@ Copy `.env.example` to `.env.local` to change the public address or to receive W
 
 ## Change the content
 
-All copy, links, projects, metrics and dates live in [`src/lib/content.ts`](src/lib/content.ts). A project only shows a "Visit project" button when it has a `live` address.
+All copy, links, projects, metrics and dates live in [`src/lib/content.ts`](src/lib/content.ts). A project only shows a "Visit project" button when it has a `live` address. When facts change, also move `site.updated` to that day.
 
-Three things are drawn in 3D and need more than a text edit:
+Four things are drawn in 3D and need more than a text edit:
 
-- **Toolkit keys and the "2026" numerals** have their lettering modelled. Edit `blender/scripts/a10_console.py` or `a09_conduit.py`, then rebuild the asset (see below).
+- **The toolkit exhibition** has one installation per category and a modelled part for most tools. A new tool needs a place in its piece: see [`stations/ecosystem/pieces.tsx`](src/components/three/stations/ecosystem/pieces.tsx) and the matching `blender/scripts/e0N_*.py`. Its name and note come from `content.ts`.
+- **The "2026" numerals** are modelled. Edit `blender/scripts/a09_conduit.py`, then rebuild the asset (see below).
 - **Metrics** are drawn one mark per unit in `Field`, in [`stations/Record.tsx`](src/components/three/stations/Record.tsx). Change the counts there when the numbers change.
 - **Stills and the social card** are photographs of the site. Run `npm run stills` after a visual change.
+
+## Search and answer engines
+
+[`src/lib/seo.ts`](src/lib/seo.ts) turns the same content into everything a crawler reads, so no fact is written twice:
+
+| Address | What it is |
+| --- | --- |
+| `/profile` | The whole site as plain text, in questions and answers. Linked from the footer |
+| `/llms.txt` | The same facts as Markdown, for language models |
+| `/sitemap.xml`, `/robots.txt` | Both pages, with pictures. All crawlers are allowed |
+| Structured data | `Person`, `WebSite` and the projects on both pages; `ProfilePage` and `FAQPage` on `/profile` |
 
 ## Check it
 
@@ -40,7 +52,7 @@ npm run perf -- --tier=high     # load weight, vitals, frame time per section
 node scripts/shoot.mjs out --size=390x844 --touch hero:0 contact:1   # screenshots at any point
 ```
 
-URL switches for testing: `?tier=high|mid|low`, `?static` (no WebGL), `?inspect` (exposes `window.__world`).
+URL switches for testing: `?tier=high|mid|low`, `?static` (no WebGL), `?inspect` (exposes `window.__world` and `window.__step(0..6)`, which steps up to a toolkit piece).
 
 ## Rebuild an asset
 
@@ -56,6 +68,7 @@ npm run assets burr             # compress into public/models
 | Path | Contents |
 | --- | --- |
 | `src/lib/journey.ts` | The camera path and the single clock that everything follows |
+| `src/lib/ecosystem.ts` | The toolkit exhibition: where each piece stands, how it is framed and lit |
 | `src/components/three/` | The world: rig, materials, post, and one file per group of stations |
 | `src/components/sections/` | The page copy, as semantic HTML |
 | `src/components/dom/` | Navigation, loader, cursor, controls |

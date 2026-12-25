@@ -28,6 +28,10 @@ Stations sit along one path, in metres (`AT` in `journey.ts`). `<Station>` does 
 
 **Materials.** Blender materials are placeholders with agreed names (`TITANIUM`, `GRAPHITE`, `OBSIDIAN`, `IVORY`, `GLASS`, `SIGNAL`, `LAMP`, `FLOW`). `dress()` swaps them for one shared library. `FLOW` uses `uv.x` along a path to carry light; `uv.y` offsets each strand. Ambient occlusion is baked into vertex colour.
 
+**The toolkit exhibition** (`stations/ecosystem/`) has its own small material kit per piece (`kit.ts`). Seven spotlights would light everything on the site, so each piece's lamp exists only inside its own materials: it costs one light, and nothing outside the piece sees it. Uniforms carry the state: `lit` (is it this piece's turn), `energy`, and a brightness per tool. All kits share their compiled programs.
+
+`stage` in `ecosystem.ts` lets the camera leave the scroll path. `k` runs from 0, on the path, to 1, at a piece, and `Rig` mixes the two, so stepping up and scrolling away never fight. Captions are HTML, projected from points in the scene. On tall and short frames the poses are worked out from the height of the text itself, so a piece always fits the room that is left.
+
 **Tone mapping.** The high and mid tiers map in the post chain. The low tier has no post chain, so raw shaders include three's tone-mapping chunk, and `Rig` maps the background and fog colours on the CPU. three mixes fog in after tone mapping, which is why both need it.
 
 ## Quality tiers
@@ -43,7 +47,8 @@ If a GPU cannot hold about 28 fps for a few seconds, the picture gives way one s
 | Post | Bloom, ACES, SMAA, vignette, grain | Bloom, ACES, vignette | None |
 | Edge smoothing | 4× MSAA and SMAA | 4× MSAA | Canvas MSAA |
 | Shadows | 2048 | 1024 | None |
-| Floor reflection | 1024 | 512 | No |
+| Floor reflection, hero | 1024 | 512 | No |
+| Black mirror floor, toolkit | Yes | Yes | No |
 | Models | Full | Full | LODs for iris, cortex, terrain, globe |
 | Far stations | Kept | Kept | Freed |
 
@@ -68,10 +73,11 @@ Production build, served locally, Chrome on one laptop (i5-10300H, 16 GB, 1920×
 | Window, in screen pixels | 1920×913 | 1920×913 | 1170×2532 |
 | Canvas | 2304×1095 | 1920×912 | 780×1688 |
 | Average frame rate over a full scroll | 71 fps (paced) | 45 fps | 72 fps (paced) |
-| Slowest section | 64 fps | 32 fps (hero) | not recorded |
+| Toolkit exhibition | 68 fps | 36 fps | 72 fps |
+| Slowest section | not recorded | 32 fps (hero) | not recorded |
 | Downloaded before the first view | 2.5 MB | 2.5 MB | 2.3 MB |
-| Downloaded for the whole page | 3.9 MB | 3.8 MB | 3.2 MB |
-| Largest Contentful Paint | 1.7 s | 0.8 s | 0.8 s |
+| Downloaded for the whole page | 4.5 MB | 4.4 MB | 3.8 MB |
+| Largest Contentful Paint | 1.6 s | 0.8 s | 0.8 s |
 | Cumulative Layout Shift | 0.0001 | 0.0001 | 0.0001 |
 
 Each column is a single run. On a two-GPU laptop Chrome uses the integrated GPU by default; pass `--discrete` to `scripts/perf.mjs` to measure the other one, and `--dpr` to match a display's scaling. Other programs drawing on the same GPU lower these figures.

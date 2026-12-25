@@ -20,6 +20,7 @@ class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean
   static getDerivedStateFromError() { return { failed: true }; }
   componentDidCatch(e: unknown) {
     console.warn("3D scene unavailable, using stills:", e);
+    document.documentElement.dataset.scene = "static";
     useStore.getState().set({ scene: "static", ready: true, loaded: 1 });
   }
   render() { return this.state.failed ? null : this.props.children; }
@@ -34,6 +35,7 @@ function useBoot() {
     const forced = q.get("tier");
     const t = forced === "high" || forced === "mid" || forced === "low" ? forced : tier;
     const still = !webgl || reduced || q.has("static");
+    document.documentElement.dataset.scene = still ? "static" : "live";
     set({ reduced, tier: t, scene: still ? "static" : "live", ...(still ? { ready: true, loaded: 1 } : {}) });
 
     // Never trap a visitor behind the loader on a stalled connection

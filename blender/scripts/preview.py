@@ -49,6 +49,33 @@ if asset == "d5_cloud":                      # the container stack, with its vac
     bpy.data.objects["container"].hide_render = True
 if asset == "strata":                        # six index sheets lifting off the surface
     for i in range(1, 6): put("sheet", (0, -i * .62, 0)); put("sheet_frame", (0, -i * .62, 0))
+if asset == "e3_server":                     # the tower, twisted as stations/ecosystem/Server.tsx does it
+    z, i = .28, 0
+    for kind, n, pitch in (("node", 5, .35), ("flask", 1, .92), ("fast", 7, .285)):
+        for k in range(n):
+            for part in ("body", "trim", "led"): put(f"{kind}_{part}", (0, 0, z + pitch / 2), math.radians(9 * i))
+            put("gap", (0, 0, z + pitch)); z += pitch; i += 1
+    put("crown", (0, 0, z + .02), math.radians(9 * i))
+    for o in ("node_body", "node_trim", "node_led", "flask_body", "flask_trim", "flask_led", "fast_body", "fast_trim", "fast_led", "gap", "crown"): bpy.data.objects[o].hide_render = True
+if asset == "e6_cloud":                      # modules on their plates, containers on the rail
+    d = bpy.data.objects["data"]; m, pth = list(d["mods"]), list(d["path"])
+    for i in range(0, len(m), 5):
+        for part in ("module", "vents"):
+            put(part, m[i:i + 3]); o = sc.collection.objects[-1]; o.scale = (m[i + 3],) * 3
+    for i in range(6, len(pth) // 3 - 4, 15):
+        a, b = Vector(pth[i * 3:i * 3 + 3]), Vector(pth[i * 3 + 3:i * 3 + 6]); put("cargo", a + Vector((0, 0, .2)))
+        sc.collection.objects[-1].rotation_euler = (b - a).to_track_quat("Y", "Z").to_euler()
+    for o in ("module", "vents", "cargo", "cables"): bpy.data.objects[o].hide_render = True
+if asset == "e7_ledger":                     # bars on four steps
+    for r in range(4):
+        n = (13, 21, 29, 37)[r]
+        for k in range(n):
+            u = (k + .5) / n; a = math.radians(200) * (u - .5); R = .83 + r * .56
+            h = .16 + (.5 + .5 * math.sin(u * 9 + r * 1.7)) * (.35 + .28 * r) + .12 * ((k * 7) % 5) / 5
+            for part, z in (("bar", 0), ("cap", h)):
+                put(part, (R * math.sin(a), R * math.cos(a), .10 + r * .13 + z), -a)
+                if part == "bar": sc.collection.objects[-1].scale[2] = h
+    for o in ("bar", "cap"): bpy.data.objects[o].hide_render = True
 bpy.context.view_layer.update()            # copies need world matrices before framing
 
 objs = [o for o in sc.objects if o.type == "MESH" and not o.hide_render]

@@ -1,9 +1,10 @@
 /**
  * Renders everything that has to be a flat picture from the live scene:
  *   public/stills/<section>.webp   frames for browsers without WebGL and for reduced data
+ *   public/stills/eco-<piece>.webp each toolkit installation, close up
  *   src/app/opengraph-image.jpg    1200x630 social card (copied to twitter-image.jpg)
  *   src/app/apple-icon.png         180x180
- * Needs a running server and a GPU:  node scripts/stills.mjs [--base=http://localhost:3000] [--only=og,icon,stills]
+ * Needs a running server and a GPU:  node scripts/stills.mjs [--base=http://localhost:3000] [--only=og,icon,stills,eco]
  */
 import { readFileSync } from "node:fs";
 import { copyFile, stat, writeFile } from "node:fs/promises";
@@ -11,9 +12,9 @@ import { chromium } from "playwright-core";
 import sharp from "sharp";
 const opt = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/, "").split("=")));
 const base = opt.base ?? "http://localhost:3000";
-const only = (opt.only ?? "og,icon,stills").split(",");
+const only = (opt.only ?? "og,icon,stills,eco").split(",");
 /** Where each section looks its best. */
-const AT = { hero: 0, about: 0.62, capabilities: 0.332, work: 0.7, "work-omnivra": 0.4, "work-humanizer": 0.82, "work-lulc": 0.8, "work-nas": 0.5, experience: 0.42, metrics: 0.3, toolkit: 0.5, research: 0.85, education: 0.6, contact: 0.95 };
+const AT = { hero: 0, about: 0.62, capabilities: 0.332, work: 0.7, "work-omnivra": 0.4, "work-humanizer": 0.82, "work-lulc": 0.8, "work-nas": 0.5, experience: 0.42, metrics: 0.3, research: 0.85, education: 0.6, contact: 0.95 };
 const browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] });
 const open = async (width, height, scale = 1) => {
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale });
@@ -23,19 +24,45 @@ const open = async (width, height, scale = 1) => {
   return page;
 };
 
+const BARE = "main,header,.cursor,.anchors,.veil,.loader{visibility:hidden!important}main *{visibility:hidden!important}";
+const PIECES = ["code", "interface", "server", "mind", "archive", "cloud", "ledger"];
+const save = async (page, name, fix = (s) => s) => {
+  const out = `public/stills/${name}.webp`;
+  await fix(sharp(await page.screenshot())).webp({ quality: 78, effort: 6 }).toFile(out);
+  console.log(out, `${Math.round((await stat(out)).size / 1024)} KB`);
+};
+const travel = async (page, id, at) => {
+  for (const wait of [500, 1500]) { // twice: the first visit mounts the station, the second snaps to it
+    await page.evaluate(([id, at]) => { const e = document.getElementById(id); scrollTo(0, e.getBoundingClientRect().top + scrollY + at * Math.max(e.offsetHeight - innerHeight, innerHeight * 0.6)); window.__world.snap = true; }, [id, at]);
+    await page.waitForTimeout(wait);
+  }
+};
+
+if (only.includes("eco")) await Promise.all([
+  // Wide: step up to each piece. The gallery itself, cropped to a band, heads the printed page on phones
+  (async () => {
+    const page = await open(1600, 900, 1.5); await page.addStyleTag({ content: BARE });
+    await travel(page, "toolkit", 0.5); await page.waitForTimeout(2500);
+    await save(page, "toolkit");
+    await save(page, "toolkit-tall", (s) => s.extract({ left: 0, top: 130, width: 2400, height: 1130 }).resize(1600));
+    for (const [i, id] of PIECES.entries()) { await page.evaluate((i) => window.__step(i), i); await page.waitForTimeout(2700); await save(page, `eco-${id}`, (s) => s.resize(1800)); }
+    await page.close();
+  })(),
+  // Tall: the stops of the tour
+  (async () => {
+    const page = await open(430, 932, 2); await page.addStyleTag({ content: BARE });
+    for (const [i, id] of PIECES.entries()) { await travel(page, "toolkit", (i + 0.55) / PIECES.length); await page.waitForTimeout(1500); await save(page, `eco-${id}-tall`); }
+    await page.close();
+  })(),
+]);
 if (only.includes("stills")) {
   // Both shapes at once, each in its own window
   await Promise.all([[1600, 900, 1.5, ""], [430, 932, 2, "-tall"]].map(async ([w, h, scale, suffix]) => {
   const page = await open(w, h, scale);
-  await page.addStyleTag({ content: "main,header,.cursor,.anchors,.veil,.loader{visibility:hidden!important}main *{visibility:hidden!important}" });
+  await page.addStyleTag({ content: BARE });
   for (const [id, at] of Object.entries(AT)) {
-    for (const wait of [500, 1500]) { // twice: the first visit mounts the station, the second snaps to it
-      await page.evaluate(([id, at]) => { const e = document.getElementById(id); scrollTo(0, e.getBoundingClientRect().top + scrollY + at * Math.max(e.offsetHeight - innerHeight, innerHeight * 0.6)); window.__world.snap = true; }, [id, at]);
-      await page.waitForTimeout(wait);
-    }
-    const out = `public/stills/${id}${suffix}.webp`;
-    await sharp(await page.screenshot()).webp({ quality: 78, effort: 6 }).toFile(out);
-    console.log(out, `${Math.round((await stat(out)).size / 1024)} KB`);
+    await travel(page, id, at);
+    await save(page, `${id}${suffix}`);
   }
   await page.close();
   }));

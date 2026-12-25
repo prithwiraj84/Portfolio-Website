@@ -65,17 +65,6 @@
     "objects": 23,
     "tris": 39522
   },
-  "console": {
-    "asset": "console",
-    "dims": [
-      29.77,
-      8.76,
-      0.83
-    ],
-    "kb": 1756,
-    "objects": 95,
-    "tris": 36154
-  },
   "cortex": {
     "asset": "cortex",
     "dims": [
@@ -163,6 +152,83 @@
     "kb": 351,
     "objects": 20,
     "tris": 8184
+  },
+  "e1_code": {
+    "asset": "e1_code",
+    "dims": [
+      8.58,
+      3.19,
+      4.95
+    ],
+    "kb": 785,
+    "objects": 27,
+    "tris": 21428
+  },
+  "e2_interface": {
+    "asset": "e2_interface",
+    "dims": [
+      4.3,
+      4.3,
+      3.61
+    ],
+    "kb": 462,
+    "objects": 27,
+    "tris": 7352
+  },
+  "e3_server": {
+    "asset": "e3_server",
+    "dims": [
+      3.5,
+      3.5,
+      5.48
+    ],
+    "kb": 857,
+    "objects": 14,
+    "tris": 16820
+  },
+  "e4_mind": {
+    "asset": "e4_mind",
+    "dims": [
+      7.97,
+      5.29,
+      6.62
+    ],
+    "kb": 1531,
+    "objects": 21,
+    "tris": 21332
+  },
+  "e5_archive": {
+    "asset": "e5_archive",
+    "dims": [
+      5.61,
+      3.9,
+      3.3
+    ],
+    "kb": 661,
+    "objects": 23,
+    "tris": 10292
+  },
+  "e6_cloud": {
+    "asset": "e6_cloud",
+    "dims": [
+      7.47,
+      4.67,
+      13.56
+    ],
+    "kb": 640,
+    "objects": 21,
+    "tris": 11550
+  },
+  "e7_ledger": {
+    "asset": "e7_ledger",
+    "dims": [
+      6.73,
+      4.12,
+      3.58
+    ],
+    "kb": 790,
+    "objects": 10,
+    "tris": 14648
   },
   "hall": {
     "asset": "hall",

@@ -15,7 +15,7 @@ An engineer's portfolio should show how things are put together. Every object he
 | ESP32 NAS | The board as a city | Storage, access point and clients, wired by pin number |
 | Experience | A conduit that starts at 2026 | Six junctions, one per contribution; the line keeps going |
 | Metrics | One mark per unit | 5K+ is 5,000 marks and 50K+ is 50,000 points |
-| Toolkit | A tray of machined keys | Lift one to see where it was used |
+| Toolkit | Seven installations in one dark gallery | Step up to one and its parts answer to the tools they stand for |
 | Research | Terrain under a scanner | Classified into six land-cover classes over eight periods |
 | Education | Cipher cylinder | Cybersecurity minor |
 | Contact | The cube again, one piece short | You complete it |
@@ -27,6 +27,24 @@ An engineer's portfolio should show how things are put together. Every object he
 3. **One ivory room.** The lights come on for Experience and Metrics, the factual part of the page. Everything before and after is dark.
 4. **No two sections share a composition.**
 5. **Numbers are attributed.** Metrics are captioned as reported on the résumé, and never animate like live counters. The terrain is captioned as illustrative.
+
+## The toolkit exhibition
+
+Each category is its own installation, with its own construction, light and movement. None of them borrows another's shape.
+
+| Piece | Form | How a tool shows itself |
+| --- | --- | --- |
+| Programming | Five lines of cast type between two laminated braces | Its line comes forward and the caret moves to it |
+| Frontend | One page taken apart into four layers | The stack opens around its layer |
+| Backend | A tower of three machines on one spine | Its modules part and the light inside gets out |
+| AI | Thirteen woven rings narrowing to a point, around a crystal core | Its crystal grows and its link brightens |
+| Database | A building of glass floors and stored records | Relations light up, the block lifts, or the terraces slide out |
+| Cloud & DevOps | A track that lifts containers into a hanging cloud of them | Its region stirs, containers speed up, or the gates light |
+| Data | A wall of cells above a theatre of bars | The bars rise, or the wall steps forward |
+
+- **Wide frames** hang all seven at once. Names hang beside each piece and are always readable; hovering one adds its note and brings the lights to it. Clicking steps closer. Escape, "All seven" or simply scrolling on steps back.
+- **Phones, upright tablets and very short windows** walk past them one at a time, with the piece above and the text below.
+- **Without WebGL, with reduced motion or without JavaScript** it reads as a printed catalogue, with every note written out.
 
 ## Colour
 

@@ -2,6 +2,7 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
+import { stage } from "@/lib/ecosystem";
 import { world } from "@/lib/journey";
 import { useStore } from "@/lib/store";
 import { clock, materials } from "./materials";
@@ -41,8 +42,11 @@ export function Rig({ post }: { post: boolean }) {
     if (!reduced) clock.value += dt;
     const l = world.snap ? 1e4 : 7;
     const p = s.pos, t = s.tgt;
-    p.set(damp(p.x, r.x, l, dt), damp(p.y, r.y, l, dt), damp(p.z, r.z, l, dt));
-    t.set(damp(t.x, r.tx, l, dt), damp(t.y, r.ty, l, dt), damp(t.z, r.tz, l, dt));
+    // The toolkit can hold the camera at one piece (k), or let the pointer tug at it (lean)
+    const k = stage.k, n = stage.lean, a = n.k * 0.05 * (1 - k);
+    const mix = (from: number, held: number, pull: number) => { const v = from + (pull - from) * a; return v + (held - v) * k; };
+    p.set(damp(p.x, mix(r.x, stage.x, n.x), l, dt), damp(p.y, mix(r.y, stage.y, n.y), l, dt), damp(p.z, mix(r.z, stage.z, n.z), l, dt));
+    t.set(damp(t.x, mix(r.tx, stage.tx, n.x + (n.x - r.tx) * 2), l, dt), damp(t.y, mix(r.ty, stage.ty, n.y), l, dt), damp(t.z, mix(r.tz, stage.tz, n.z), l, dt));
     if (world.snap) world.snap = false;
 
     // Opening move: a slow push from further back while the lights come up.
@@ -55,14 +59,15 @@ export function Rig({ post }: { post: boolean }) {
     s.look.copy(t).sub(p);
     const d = Math.min(s.look.length(), 30);
     s.right.crossVectors(s.look, cam.up).normalize();
-    cam.position.copy(p).addScaledVector(s.right, s.px * d * 0.022);
-    cam.position.y += s.py * d * 0.014;
+    // Close to a piece, the pointer looks around it
+    cam.position.copy(p).addScaledVector(s.right, s.px * d * (0.022 + 0.11 * k));
+    cam.position.y += s.py * d * (0.014 + 0.05 * k);
     cam.position.z += back;
     cam.lookAt(t);
     cam.fov = r.fov;
     cam.updateProjectionMatrix();
-    cam.projectionMatrix.elements[8] = -r.sx;
-    cam.projectionMatrix.elements[9] = -r.sy;
+    cam.projectionMatrix.elements[8] = -(r.sx + (stage.sx - r.sx) * k);
+    cam.projectionMatrix.elements[9] = -(r.sy + (stage.sy - r.sy) * k);
     cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
     cam.updateMatrixWorld();
 
